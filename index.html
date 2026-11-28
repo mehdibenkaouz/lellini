@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff3ef">
+  <title>Lellini — Un filo rosa</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="mischief.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="Lellini">
+      <span class="brand-mark" aria-hidden="true">♥</span>
+      <span>Lellini<span class="brand-period">.</span></span>
+    </div>
+    <div class="counters">
+      <div class="counter wallet"><span class="counter-symbol" aria-hidden="true">♥</span><div><span>Cuori</span><strong id="wallet">0</strong></div></div>
+      <div class="counter"><span class="counter-symbol record" aria-hidden="true">✧</span><div><span>Record</span><strong id="record">0</strong></div></div>
+      <div class="counter family" id="family" hidden><span class="counter-symbol" aria-hidden="true">♡</span><div><span>Figli</span><strong id="family-count">0 / 5</strong></div></div>
+    </div>
+    <div class="actions">
+      <button class="icon-button" id="audio" type="button" aria-label="Attiva audio" aria-pressed="false"><span aria-hidden="true">♫</span></button>
+      <button class="shop-button" id="shop-open" type="button"><span aria-hidden="true">♡</span> Negozio</button>
+    </div>
+  </header>
+
+  <main id="playground" aria-label="Mondo di Lello e Lilli">
+    <canvas id="world" tabindex="-1" aria-label="Platform cooperativo 2D. A e D per muoverti, Spazio per saltare, S per accovacciarti, E per chiudere gli occhi, F per usare il martello."></canvas>
+    <a class="online-link" href="arena.html?online=1">Gioca online</a>
+    <div class="guide" id="guide">
+      <span class="guide-icon" aria-hidden="true">♡</span>
+      <div><strong id="guide-title">Una spalla su cui contare</strong><span id="guide-text">Salta su Lilli, poi salta ancora per raggiungere il ripiano.</span></div>
+    </div>
+    <aside class="mallet-score" aria-label="Punti martellosi">
+      <span class="mallet-score-title">Punti martellosi</span>
+      <div><span class="score-lello">Lello <strong id="lello-points">0</strong></span><span class="score-lilli">Lilli <strong id="lilli-points">0</strong></span></div>
+    </aside>
+    <aside class="encounter" id="encounter" hidden>
+      <span class="encounter-icon" aria-hidden="true">
+        <span class="closed-eye">⌣</span>
+        <span class="beacon"><i></i></span>
+      </span>
+      <div class="encounter-copy" role="status">
+        <strong id="encounter-title"></strong>
+        <span id="encounter-detail"></span>
+        <span class="encounter-meter" aria-hidden="true"><i id="encounter-meter"></i></span>
+      </div>
+    </aside>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="placement" id="placement" hidden>
+      <div><strong>Scegli dove mettere la casa</strong><span>Tocca un tratto di terreno pianeggiante.</span></div>
+      <button type="button" id="place-near">Vicino a Lello</button>
+      <button type="button" class="icon-button" id="place-cancel" aria-label="Annulla">×</button>
+    </div>
+    <div class="controls" aria-label="Comandi del gioco">
+      <span><kbd>A</kbd><kbd>D</kbd> Cammina</span>
+      <span><kbd>Spazio</kbd> Salta</span>
+      <span><kbd>S</kbd> Accovacciati</span>
+      <span><kbd>E</kbd> Chiudi gli occhi</span>
+      <span><kbd>F</kbd> Martello</span>
+    </div>
+    <button type="button" class="home-button" id="return-home" hidden><span aria-hidden="true">⌂</span> Torna a casa</button>
+    <div class="touch-controls" aria-label="Comandi touch">
+      <div><button type="button" data-control="left" aria-label="Sinistra">‹</button><button type="button" data-control="right" aria-label="Destra">›</button></div>
+      <div class="touch-mischief"><button type="button" data-control="eyes" aria-label="Tieni premuto per chiudere gli occhi">⌣</button><button type="button" data-control="swing" aria-label="Usa il martello">🔨</button></div>
+      <div><button type="button" data-control="down" aria-label="Accovacciati">↓</button><button type="button" data-control="jump" aria-label="Salta">↑</button></div>
+    </div>
+  </main>
+
+  <dialog class="shop" id="shop" aria-labelledby="shop-title">
+    <header class="shop-header">
+      <div><span class="eyebrow">Lello e Lilli</span><h1 id="shop-title">Negozio</h1></div>
+      <button class="icon-button close-shop" id="shop-close" type="button" aria-label="Chiudi negozio">×</button>
+    </header>
+    <div class="shop-balance"><span aria-hidden="true">♥</span><strong id="shop-wallet">0</strong> cuori disponibili</div>
+    <div class="shop-list">
+      <article class="offer">
+        <div class="offer-icon house-icon" aria-hidden="true">⌂</div>
+        <div class="offer-copy"><h2>Casetta</h2><p id="house-info">Piazzala dove vuoi. Sarà il vostro checkpoint e ospiterà fino a 5 figli.</p></div>
+        <button type="button" id="buy-house" class="offer-buy">12 ♥</button>
+      </article>
+      <article class="offer">
+        <div class="offer-icon child-icon" aria-hidden="true">♥</div>
+        <div class="offer-copy"><h2>Un figlio</h2><p id="child-info">Prima serve una casetta.</p></div>
+        <button type="button" id="buy-child" class="offer-buy" disabled>6 ♥</button>
+      </article>
+      <article class="offer">
+        <div class="offer-icon upgrade-icon" aria-hidden="true">✦</div>
+        <div class="offer-copy"><h2>Amplia la casetta</h2><p id="upgrade-info">Dopo i primi 5 figli, fai spazio per altri 5.</p></div>
+        <button type="button" id="buy-upgrade" class="offer-buy" disabled>25 ♥</button>
+      </article>
+    </div>
+  </dialog>
+</body>
+</html>

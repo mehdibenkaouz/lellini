@@ -1,0 +1,138 @@
+:root {
+  color-scheme: dark;
+  color: #fff3ed;
+  background: #3e172e;
+  font-family: "Adwaita Sans", "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.sanctuary { isolation: isolate; position: relative; width: 100%; height: 100dvh; overflow: hidden; background: radial-gradient(ellipse at 55% 30%, #e29bb5, #5d2948 62%, #341a35); }
+#arena { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: none; cursor: grab; touch-action: none; }
+#arena:active { cursor: grabbing; }
+.shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 52% 42%, transparent 43%, #38142a27 80%, #210d2e55 100%), linear-gradient(180deg, #34142b43 0%, transparent 16%, transparent 65%, #2f102342 86%, #250c21ad 100%); }
+.anime-fx { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: repeating-conic-gradient(from 3deg at 51% 57%, transparent 0deg 11deg, #ffe3bb82 11.2deg 11.6deg, transparent 11.8deg 17deg),
+    radial-gradient(ellipse at 51% 57%, transparent 42%, #96255178 83%, #471239b5);
+  mask-image: radial-gradient(ellipse at 51% 57%, transparent 34%, #000 80%); }
+.arena-header { --off: clamp(17px, 3.1vw, 48px); position: absolute; top: max(19px, env(safe-area-inset-top)); inset-inline: var(--off); display: flex; justify-content: space-between; align-items: center; gap: 12px; pointer-events: none; }
+.arena-header :is(a, button) { pointer-events: auto; min-height: 39px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 7px 13px; color: #fff4ee; background: #512340bc; border: 1px solid #ffbed38c; border-radius: 11px; text-decoration: none; font-family: inherit; font-size: .86rem; font-weight: 700; line-height: 1.15; backdrop-filter: blur(9px); cursor: pointer; }
+.arena-header :is(a, button):hover { background: #7b3458; }
+.arena-header :is(a, button):focus-visible { outline: 2px solid #fff4e9; outline-offset: 3px; }
+.back span { color: #ffb0ca; font-size: 1.12rem; line-height: 1; }
+.view-actions { display: flex; align-items: center; gap: 6px; }
+.view-actions #fullscreen { width: 39px; padding: 0; }
+#fullscreen i { width: 14px; height: 14px; background: linear-gradient(currentColor, currentColor) top left/5px 1.5px, linear-gradient(currentColor, currentColor) top right/5px 1.5px, linear-gradient(currentColor, currentColor) bottom left/5px 1.5px, linear-gradient(currentColor, currentColor) bottom right/5px 1.5px, linear-gradient(currentColor, currentColor) top left/1.5px 5px, linear-gradient(currentColor, currentColor) top right/1.5px 5px, linear-gradient(currentColor, currentColor) bottom left/1.5px 5px, linear-gradient(currentColor, currentColor) bottom right/1.5px 5px; background-repeat: no-repeat; }
+.arena-title { position: absolute; left: clamp(20px, 4.3vw, 76px); bottom: max(clamp(25px, 5.8vh, 69px), env(safe-area-inset-bottom)); pointer-events: none; }
+.arena-title h1 { margin: 0; font: 400 clamp(2.65rem, 5.3vw, 5.8rem)/.86 Georgia, "Liberation Serif", serif; letter-spacing: -.055em; text-shadow: 0 3px 22px #2f112cc0; color: #fff4e8; }
+.handoff { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 19px; }
+.handoff span { display: inline-flex; gap: 6px; align-items: baseline; border-radius: 7px; padding: 5px 8px; border: 1px solid #f9bbd17a; background: #50203da1; font-size: .84rem; }
+.handoff small { font-weight: 650; font-size: .75rem; color: #ffd1e3; }
+.arena-help { position: absolute; bottom: max(clamp(22px, 5.4vh, 64px), env(safe-area-inset-bottom)); right: clamp(17px, 4.3vw, 74px); text-align: right; font-size: .87rem; text-shadow: 0 2px 4px #361125; pointer-events: none; }
+.arena-help p { margin: 6px 0 0; }
+.arena-help span { color: #ffb9d1; padding-inline: 3px; }
+.arena-help kbd { font-family: inherit; font-size: .78rem; font-weight: 700; line-height: 1; background: #5e294ba3; border: 1px solid #ffd1df96; border-radius: 5px; padding: 2px 4px; margin-right: 3px; }
+.combat-panel { position: absolute; top: max(84px, calc(env(safe-area-inset-top) + 74px)); left: clamp(17px, 3.1vw, 48px); width: min(310px, calc(100vw - 34px)); padding: 12px 14px; border: 1px solid #ffc0db88; border-radius: 14px; background: #4c1d3dcc; box-shadow: 0 10px 34px #2c102b4d; backdrop-filter: blur(10px); pointer-events: none; }
+.combat-panel-heading { color: #fff0ed; font-size: .9rem; font-weight: 800; }
+.boss-guard { position: absolute; pointer-events: none; top: max(18px, env(safe-area-inset-top)); left: 50%; translate: -50%;
+  width: min(520px, 48%); text-align: center; color: #fff0e8; filter: drop-shadow(0 3px 9px #321025); }
+.guard-heading { text-shadow: 0 1px 4px #2e0b22; font-size: .92rem; font-weight: 650; }
+.guard-heading strong { letter-spacing: .08em; }
+.boss-guard::before, .boss-guard::after { content: ""; position: absolute; width: 13px; height: 13px; bottom: 0;
+  background: #8c365b; border: 2px solid #ffcc86; rotate: 45deg; box-shadow: 0 0 10px #ff729d9c; }
+.boss-guard::before { left: -7px; }
+.boss-guard::after { right: -7px; }
+#combat-combo { display: inline-block; margin-top: .6rem; color: #ffe0a5; font-weight: 750; }
+#combat-guard { display: block; width: 100%; height: .76rem; margin: .36rem 0 0; appearance: none; border: 1px solid #ffca88; background: #37132e; border-radius: 999px; box-shadow: 0 0 0 2px #441a2d, 0 0 12px #db367e71; }
+#combat-guard::-webkit-meter-bar { background: #37132e; border: 0; border-radius: 999px; }
+#combat-guard::-webkit-meter-optimum-value { background: linear-gradient(180deg, #ffb5a7, #f94b87 50%, #981952); border-radius: 999px; }
+#combat-guard::-moz-meter-bar { background: linear-gradient(180deg, #ffb5a7, #f94b87 50%, #981952); border-radius: 999px; }
+.combat-panel p { margin: 6px 0 9px; color: #ffdbea; font-size: .79rem; line-height: 1.35; }
+.combat-distance { display: flex; justify-content: space-between; align-items: baseline; color: #eeb7cf; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.combat-distance strong { color: #fff8f3; font-size: .9rem; letter-spacing: 0; }
+.arena-loading { position: absolute; top: 50%; left: 50%; max-width: calc(100% - 40px); min-width: 210px; translate: -50% -50%; border: 1px solid #fac5d9; background: #4f203be0; border-radius: 14px; padding: 14px 17px; text-align: center; z-index: 2; }
+
+@media (pointer: coarse) { .desktop-hint { display: none; } }
+@media (max-width: 630px) {
+  .boss-guard { top: max(69px, calc(env(safe-area-inset-top) + 51px)); width: calc(100% - 54px); }
+  .arena-title { bottom: max(61px, calc(env(safe-area-inset-bottom) + 46px)); }
+  .arena-title h1 { font-size: clamp(2.35rem, 9vw, 3.9rem); }
+  .arena-help { left: 20px; right: 20px; text-align: left; font-size: .79rem; bottom: max(20px, env(safe-area-inset-bottom)); }
+  .combat-panel { top: max(119px, calc(env(safe-area-inset-top) + 106px)); width: min(236px, calc(100vw - 34px)); }
+  .handoff { margin-top: 11px; }
+}
+@media (max-height: 480px) {
+  .arena-title { bottom: 22px; }
+  .arena-title h1 { font-size: 2.3rem; }
+}
+
+/* Player life, hurt flash and the end of the match */
+.hurt-fx { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 55%, transparent 44%, #ff2d6a4d 74%, #8f0b37c7); }
+.player-guard { position: absolute; pointer-events: none; top: calc(max(18px, env(safe-area-inset-top)) + 64px); left: 50%; translate: -50%;
+  width: min(300px, 30%); text-align: center; color: #fff4e0; filter: drop-shadow(0 3px 9px #321025); font-size: .84rem; }
+#player-guard { display: block; width: 100%; height: .58rem; margin: .3rem 0 0; appearance: none; border: 1px solid #ffe2a6; background: #37132e; border-radius: 999px; box-shadow: 0 0 0 2px #441a2d, 0 0 10px #ffb3594d; }
+#player-guard::-webkit-meter-bar { background: #37132e; border: 0; border-radius: 999px; }
+#player-guard::-webkit-meter-optimum-value { background: linear-gradient(180deg, #fff2bd, #ffb54a 50%, #b8640f); border-radius: 999px; }
+#player-guard::-moz-meter-bar { background: linear-gradient(180deg, #fff2bd, #ffb54a 50%, #b8640f); border-radius: 999px; }
+.mouse-locked #arena { cursor: none; }
+.arena-result { position: absolute; inset: 0; display: grid; place-items: center; background: #2a0a1ecc; z-index: 3; }
+.arena-result[hidden] { display: none; }
+.arena-result > div { text-align: center; padding: 26px 30px; border: 1px solid #ffcf9a; border-radius: 16px; background: #4f203bf0; box-shadow: 0 10px 40px #1a0512aa; max-width: calc(100% - 40px); }
+.arena-result h2 { margin: 0 0 8px; font: 400 clamp(2.4rem, 6vw, 4.2rem)/1 Georgia, "Liberation Serif", serif; color: #fff4e8; }
+.arena-result p { margin: 0 0 18px; color: #ffdbea; }
+.result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.result-actions :is(a, button) { min-height: 40px; display: inline-flex; align-items: center; padding: 8px 16px; color: #fff4ee; background: #7b3458; border: 1px solid #ffbed3; border-radius: 11px; font-family: inherit; font-size: .9rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.result-actions :is(a, button):hover { background: #9a4470; }
+.result-actions button:disabled { cursor: default; opacity: .65; }
+#rematch-status { margin: 12px 0 0; }
+.online-notice {
+  position: absolute; z-index: 2; top: 48%; left: 50%; translate: -50% -50%; width: max-content; max-width: calc(100% - 32px);
+  margin: 0; padding: 13px 17px; border: 1px solid #ffbed3; border-radius: 13px;
+  background: #4f203bf2; text-align: center; pointer-events: none;
+}
+.arena-lobby {
+  width: min(460px, calc(100% - 28px)); max-height: calc(100dvh - 28px); padding: clamp(17px, 5vw, 30px);
+  border: 1px solid #ffbed3; border-radius: 19px; color: #fff4ee; background: #4f203b;
+  box-shadow: 0 20px 72px #200d22b5;
+}
+.arena-lobby::backdrop { background: #2a0a1eaa; }
+.arena-lobby h2 { margin: 0; color: #fff4e8; font: 400 clamp(2rem, 8vw, 3.3rem)/1 Georgia, serif; }
+.arena-lobby p { color: #ffdeec; line-height: 1.45; margin: 14px 0 22px; }
+.arena-lobby .result-actions { justify-content: flex-start; }
+.arena-invite { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; margin-bottom: 18px; }
+.arena-invite label { grid-column: 1 / -1; color: #ffdeec; font-size: .9rem; font-weight: 700; }
+.arena-invite :is(input, button) {
+  min-height: 44px; border: 1px solid #f5adc7; border-radius: 10px; padding: 8px 10px;
+  background: #35142a; color: #fff4ee; font: inherit;
+}
+.arena-invite button { background: #7b3458; cursor: pointer; font-weight: 700; }
+.arena-invite button:hover { background: #9a4470; }
+.arena-lobby :focus-visible, .arena-touch button:focus-visible { outline: 2px solid #fff4e9; outline-offset: 3px; }
+.arena-touch { display: none; }
+@media (pointer: coarse) {
+  .arena-touch {
+    position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); inset-inline: clamp(10px, 3vw, 32px);
+    display: flex; justify-content: space-between; align-items: end; pointer-events: none;
+  }
+  .arena-touch > div { display: grid; gap: 5px; }
+  .arena-directions { grid-template-columns: repeat(3, minmax(39px, 12vw)); max-width: 150px; }
+  .arena-directions :first-child { grid-column: 2; }
+  .arena-directions :nth-child(2) { grid-column: 1; }
+  .arena-attacks { grid-template-columns: repeat(2, minmax(54px, auto)); }
+  .arena-touch button {
+    min-height: 44px; padding: 3px 4px; border-radius: 9px; border: 1px solid #ffbed38c;
+    background: #512340e8; color: #fff4ee; font: inherit; font-size: .84rem; font-weight: 700; line-height: 1.1;
+    touch-action: none; pointer-events: auto; user-select: none;
+  }
+  .arena-touch button:active { background: #a53f6d; }
+  .arena-directions button { font-size: 1.25rem; }
+  .arena-help { left: 16px; right: 16px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 100px); text-align: center; }
+  .arena-help .combat-hint, .arena-title { display: none; }
+}
+@media (max-width: 630px) {
+  .player-guard { top: max(119px, calc(env(safe-area-inset-top) + 106px)); width: calc(100% - 54px); }
+  .combat-panel { top: max(171px, calc(env(safe-area-inset-top) + 158px)); }
+}

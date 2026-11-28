@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#421730">
+  <title>Santuario delle Rose · Lellini</title>
+  <link rel="stylesheet" href="arena.css">
+  <script defer src="arena-assets/three.min.js"></script>
+  <script defer src="arena-world.js"></script>
+  <script defer src="arena-assets/GLTFLoader.js"></script>
+  <script defer src="arena-combat.js"></script>
+  <script defer src="arena-online.js"></script>
+  <script defer src="arena.js"></script>
+</head>
+<body>
+  <main class="sanctuary" id="sanctuary">
+    <canvas id="arena" aria-label="Arena 3D del Santuario delle Rose" tabindex="0"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="anime-fx" id="anime-fx" aria-hidden="true"></div>
+    <div class="hurt-fx" id="hurt-fx" aria-hidden="true"></div>
+    <header class="arena-header">
+      <a class="back" href="index.html"><span aria-hidden="true">♥</span> Gioco 2D</a>
+      <div class="view-actions">
+        <a href="arena.html?online=1" id="open-online">Gioca online</a>
+        <button type="button" id="reset-view">Vista iniziale</button>
+        <button type="button" id="fullscreen" aria-label="Schermo intero"><i aria-hidden="true"></i></button>
+      </div>
+    </header>
+
+    <div class="arena-title">
+      <h1>Santuario<br>delle Rose</h1>
+      <div class="handoff" id="handoff" hidden>
+        <span><small>Tu</small> <strong id="player-size"></strong></span>
+        <span><small>IA</small> <strong id="boss-size"></strong></span>
+      </div>
+    </div>
+
+    <div class="arena-help" aria-label="Comandi dell’arena">
+      <p class="desktop-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Muovi · <kbd>Mouse</kbd> Gira · <kbd>Q</kbd> Aggancia <span id="lock-target">il gigante</span></p>
+      <p id="orbit-hint">Clic sul gioco per usare il mouse <span>·</span> Esc lo libera <span>·</span> Rotella per lo zoom</p>
+      <p class="combat-hint"><kbd>Clic</kbd>/<kbd>J</kbd> Pugni · <kbd>Spazio</kbd> Salto · <kbd>Shift</kbd> Rotolata · <kbd>Clic destro</kbd>/<kbd>F</kbd> Martello</p>
+    </div>
+    <div class="boss-guard">
+      <div class="guard-heading"><strong id="boss-name">LELLA</strong> <span id="boss-role">· Gigante del Santuario delle Rose</span></div>
+      <meter id="combat-guard" aria-label="Vita del gigante" min="0" max="100" value="100"></meter>
+    </div>
+    <div class="player-guard">
+      <div class="guard-heading"><strong id="player-name">LILO</strong> <span>· Vita</span></div>
+      <meter id="player-guard" aria-label="La tua vita" min="0" max="100" value="100"></meter>
+    </div>
+    <aside class="combat-panel" aria-label="Stato dello scontro">
+      <div role="status">
+        <div class="combat-panel-heading" id="combat-state">Caricamento personaggi…</div>
+        <p id="combat-detail">LILO si prepara per lo scontro.</p>
+      </div>
+      <div class="combat-distance"><span>Distanza</span><strong id="combat-distance">—</strong></div>
+      <span id="combat-combo" hidden></span>
+    </aside>
+    <p class="online-notice" id="online-notice" role="status" hidden></p>
+    <div class="arena-touch" id="arena-touch" aria-label="Comandi touch dell’arena">
+      <div class="arena-directions">
+        <button type="button" data-key="KeyW" aria-label="Avanti">↑</button>
+        <button type="button" data-key="KeyA" aria-label="Sinistra">←</button>
+        <button type="button" data-key="KeyS" aria-label="Indietro">↓</button>
+        <button type="button" data-key="KeyD" aria-label="Destra">→</button>
+      </div>
+      <div class="arena-attacks">
+        <button type="button" data-key="Space">Salto</button>
+        <button type="button" data-key="ShiftLeft">Rotola</button>
+        <button type="button" data-key="KeyJ">Pugno</button>
+        <button type="button" data-key="KeyF">Martello</button>
+      </div>
+    </div>
+    <div class="arena-result" id="arena-result" hidden>
+      <div>
+        <h2 id="result-title">Vittoria!</h2>
+        <p id="result-detail"></p>
+        <div class="result-actions">
+          <button type="button" id="rematch">Rivincita</button>
+          <a href="index.html">Torna al gioco 2D</a>
+        </div>
+        <p id="rematch-status" role="status" hidden></p>
+      </div>
+    </div>
+    <dialog class="arena-lobby" id="arena-lobby" aria-labelledby="lobby-title">
+      <h2 id="lobby-title">Duello online</h2>
+      <p id="lobby-status" role="status">Crea una stanza e manda il link a chi vuoi sfidare.</p>
+      <div class="arena-invite" id="lobby-invite" hidden>
+        <label for="invite-link">Link d’invito</label>
+        <input id="invite-link" type="url" readonly>
+        <button type="button" id="copy-invite">Copia link</button>
+      </div>
+      <div class="result-actions">
+        <button type="button" id="start-online">Crea stanza</button>
+        <a href="arena.html">Gioca da solo</a>
+      </div>
+    </dialog>
+    <div class="arena-loading" id="loading" role="status">Apertura del santuario…</div>
+  </main>
+</body>
+</html>

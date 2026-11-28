@@ -1,0 +1,5 @@
+backup_*/
+__pycache__/
+arena-assets/*-rigged.glb
+arena-assets/LELLA.glb
+arena-assets/LILO.glb
