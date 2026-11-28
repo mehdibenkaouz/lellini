@@ -344,17 +344,15 @@
     }
     const loader = new T.GLTFLoader();
     const online = Boolean(options.online);
-    // In a duel both fighters start at the same size. The solo encounter keeps its giant.
-    const lineup = online ? { giant: "lilli", sizes: { lello: 1.44, lilli: 1.44 } }
-      : options.lineup || { giant: "lilli", sizes: { lello: 1.44, lilli: 5 } };
+    const lineup = options.lineup || { giant: "lilli", sizes: { lello: 1.44, lilli: 5 } };
     const heroKind = lineup.giant === "lello" ? "lilli" : "lello";
     const heroModel = MODELS[heroKind];
     const giantModel = MODELS[lineup.giant];
     const status = { label: "Caricamento personaggi…", detail: `Importo ${heroModel.name} e ${giantModel.name}.`, until: 0 };
     const player = createActor(scene, actorSpec(heroModel, lineup.sizes[heroKind],
-      online ? 1 : 3.55, online ? 5 : 7.85, online ? Math.PI : 3.01), loader, reportLoading);
+      online ? -5 : 3.55, online ? 3 : 7.85, online ? Math.PI / 2 : 3.01), loader, reportLoading);
     const boss = createActor(scene, actorSpec(giantModel, lineup.sizes[lineup.giant],
-      online ? 1 : 4.75, online ? -5 : -1.3, online ? 0 : -.28), loader, reportLoading);
+      online ? 5 : 4.75, online ? 3 : -1.3, online ? -Math.PI / 2 : -.28), loader, reportLoading);
     const up = new T.Vector3(0, 1, 0);
     const zAxis = new T.Vector3(0, 0, 1);
     const direction = new T.Vector3();
@@ -387,7 +385,8 @@
     hero.foe = giant;
     giant.foe = hero;
     giant.brain = !online;
-    const local = options.guest ? giant : hero;
+    const heroIsHost = heroKind === "lello";
+    const local = online && options.guest === heroIsHost ? giant : hero;
     const opponent = local.foe;
     for (const f of fighters) f.reach = f.radius + f.foe.radius + 2.2 * Math.sqrt(f.k);
     giant.beam.inner.material.color.set("#ffc2dc");
@@ -1397,8 +1396,10 @@
         f.hurtTime += dt;
         f.hammerFX = 0;
       }
-      updateHuman(hero, dt, matchOver ? { facing: online ? undefined : rawInput.facing } : rawInput);
-      if (online) updateHuman(giant, dt, matchOver ? {} : challengerInput);
+      const heroInput = online && !heroIsHost ? challengerInput : rawInput;
+      const giantInput = heroIsHost ? challengerInput : rawInput;
+      updateHuman(hero, dt, matchOver ? { facing: online ? undefined : heroInput.facing } : heroInput);
+      if (online) updateHuman(giant, dt, matchOver ? {} : giantInput);
       else if (giant.action.name === "idle") {
         const walk = matchOver ? 0 : think(dt);
         if (giant.action.name === "idle") {

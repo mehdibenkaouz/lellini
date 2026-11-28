@@ -16,14 +16,14 @@
   }
 
   const params = new URLSearchParams(location.search);
-  const code = params.get("stanza");
-  const online = code !== null || params.get("online") === "1";
+  const room = window.frameElement?.id === "online-arena" ? window.parent.LelliniArenaRoom : null;
+  const online = Boolean(room);
   const boss = params.get("grande");
   const other = boss === "lello" ? "lilli" : "lello";
   const bossSize = Number(params.get(boss));
   const playerSize = Number(params.get(other));
   const names = { lello: "Lello", lilli: "Lilli" };
-  let lineup = null;
+  let lineup = room?.lineup ?? null;
   if (!online && Object.hasOwn(names, boss) && bossSize === 5 && playerSize >= 1 && playerSize <= 5) {
     lineup = { giant: boss, sizes: { [boss]: bossSize, [other]: playerSize } };
     const numbers = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
@@ -34,6 +34,7 @@
 
   if (!window.THREE || !window.LelliniArenaWorld) {
     loading.textContent = "I file dell’arena 3D non sono disponibili.";
+    room?.fail(loading.textContent);
     return;
   }
 
@@ -47,6 +48,7 @@
     renderer = new WebGLRenderer({ canvas, antialias: !compact, powerPreference: "high-performance" });
   } catch {
     loading.textContent = "WebGL non è disponibile in questo browser. Attiva l’accelerazione grafica per aprire l’arena.";
+    room?.fail(loading.textContent);
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, compact ? 1.35 : 1.55));
@@ -87,15 +89,14 @@
   const hurtFx = get("hurt-fx");
   let hurtFlash = 0;
   let cameraImpact = 0;
-  let room;
-  let loadFailed = false;
+  let fightersLoaded = false;
+  let arenaReady = false;
   const combat = window.LelliniCombat?.createCombatants(scene, {
     lineup,
     online,
-    guest: code !== null,
-    onReady() { room?.ready(); },
+    guest: room?.guest,
+    onReady() { fightersLoaded = true; },
     onLoadError() {
-      loadFailed = true;
       room?.fail("Impossibile caricare i personaggi. Ricarica la pagina e riprova.");
     },
     onStatus(status) {
@@ -159,6 +160,7 @@
     get("boss-role").textContent = "· Avversario";
     get("lock-target").textContent = "l’avversario";
     combatGuard.setAttribute("aria-label", "Vita dell’avversario");
+    for (const link of document.querySelectorAll('a[href="./"]')) link.target = "_top";
   }
   const camera = new PerspectiveCamera(54, 1, .13, 510);
   const target = new Vector3(0, 3.05, -5.25);
@@ -185,32 +187,13 @@
     follow.copy(playerPosition);
   }
 
-  if (online && combat && window.LelliniOnline) {
-    const { Room, step, unpack } = window.LelliniOnline;
+  if (room && combat) {
+    const { step, unpackArena } = window.parent.LelliniOnline;
     const hostInput = { move: new Vector3() };
     const guestInput = { move: new Vector3() };
-    const lobby = get("arena-lobby");
-    const status = get("lobby-status");
-    const start = get("start-online");
-    const copy = get("copy-invite");
-    const invite = get("invite-link");
     const notice = get("online-notice");
-    room = new Room({
-      code,
-      onStatus(message, retry = true) {
-        document.exitPointerLock?.();
-        if (!lobby.open) lobby.showModal();
-        status.textContent = message;
-        start.textContent = code === null ? "Crea stanza" : "Riprova";
-        start.hidden = !retry || loadFailed;
-      },
-      onInvite(link) {
-        get("lobby-invite").hidden = !link;
-        invite.value = link || "";
-        copy.textContent = "Copia link";
-      },
-      onRound() {
-        lobby.close();
+    room.attach({
+      round() {
         get("arena-result").hidden = true;
         rematch.disabled = false;
         rematchStatus.hidden = true;
@@ -222,42 +205,18 @@
         follow.copy(playerPosition);
         resetView();
       },
-      onPause(message) {
+      pause(message) {
         notice.textContent = message;
         notice.hidden = !message;
         if (message) clearInput();
       },
-      onStep(host, guest) {
-        combat.update(step, unpack(host, hostInput), unpack(guest, guestInput), reduceMotion.matches);
+      step(host, guest) {
+        combat.update(step, unpackArena(host, hostInput), unpackArena(guest, guestInput), reduceMotion.matches);
       }
     });
-    start.addEventListener("click", () => room.open());
-    lobby.addEventListener("cancel", event => {
-      event.preventDefault();
-      location.assign("arena.html");
-    });
-    invite.addEventListener("click", () => invite.select());
-    copy.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(invite.value);
-        copy.textContent = "Copiato!";
-      } catch {
-        invite.focus();
-        invite.select();
-        if (document.execCommand("copy")) copy.textContent = "Copiato!";
-        else status.textContent = "Il link è selezionato. Copialo e invialo.";
-      }
-    });
-    lobby.showModal();
-    if (code !== null) room.open();
-    window.addEventListener("pagehide", () => room.close());
-    window.addEventListener("pageshow", event => {
-      if (event.persisted) room.fail("La partita è terminata quando hai lasciato la pagina. Riprova.");
-    });
-  } else if (online) {
-    get("lobby-status").textContent = "L’arena online non si è caricata. Ricarica la pagina e riprova.";
-    get("start-online").hidden = true;
-    get("arena-lobby").showModal();
+  } else if (room) {
+    room.fail("L’arena 3D non si è caricata. Riprova a creare la stanza.");
+    return;
   }
 
   function initialDistance() {
@@ -364,7 +323,6 @@
   window.addEventListener("blur", clearInput);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) clearInput();
-    room?.visibility(!document.hidden);
   });
   for (const button of get("arena-touch").querySelectorAll("button")) {
     const key = button.dataset.key;
@@ -500,6 +458,10 @@
     portal.intensity = 70 + Math.sin(time * 1.7) * 8;
     world.update(time);
     renderer.render(scene, camera);
+    if (room && fightersLoaded && !arenaReady) {
+      arenaReady = true;
+      room.ready();
+    }
     if (!started) {
       started = true;
       loading.hidden = true;
@@ -510,6 +472,7 @@
     event.preventDefault();
     loading.textContent = "La grafica 3D si è interrotta. Ricarica la pagina per riprendere.";
     loading.hidden = false;
+    room?.fail(loading.textContent);
   });
   requestAnimationFrame(render);
 })();

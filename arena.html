@@ -5,13 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#421730">
   <title>Santuario delle Rose · Lellini</title>
-  <link rel="stylesheet" href="arena.css">
+  <link rel="stylesheet" href="arena.css?v=2">
+  <script>
+    const roomParams = new URLSearchParams(location.search);
+    if (roomParams.has("stanza") || roomParams.get("online") === "1") {
+      location.replace("./" + location.search);
+    }
+  </script>
   <script defer src="arena-assets/three.min.js"></script>
   <script defer src="arena-world.js"></script>
   <script defer src="arena-assets/GLTFLoader.js"></script>
-  <script defer src="arena-combat.js"></script>
-  <script defer src="arena-online.js"></script>
-  <script defer src="arena.js"></script>
+  <script defer src="arena-combat.js?v=2"></script>
+  <script defer src="arena.js?v=2"></script>
 </head>
 <body>
   <main class="sanctuary" id="sanctuary">
@@ -20,9 +25,9 @@
     <div class="anime-fx" id="anime-fx" aria-hidden="true"></div>
     <div class="hurt-fx" id="hurt-fx" aria-hidden="true"></div>
     <header class="arena-header">
-      <a class="back" href="index.html"><span aria-hidden="true">♥</span> Gioco 2D</a>
+      <a class="back" href="./"><span aria-hidden="true">♥</span> Gioco 2D</a>
       <div class="view-actions">
-        <a href="arena.html?online=1" id="open-online">Gioca online</a>
+        <a href="./?online=1" id="open-online">Gioca online</a>
         <button type="button" id="reset-view">Vista iniziale</button>
         <button type="button" id="fullscreen" aria-label="Schermo intero"><i aria-hidden="true"></i></button>
       </div>
@@ -78,24 +83,11 @@
         <p id="result-detail"></p>
         <div class="result-actions">
           <button type="button" id="rematch">Rivincita</button>
-          <a href="index.html">Torna al gioco 2D</a>
+          <a href="./">Torna al gioco 2D</a>
         </div>
         <p id="rematch-status" role="status" hidden></p>
       </div>
     </div>
-    <dialog class="arena-lobby" id="arena-lobby" aria-labelledby="lobby-title">
-      <h2 id="lobby-title">Duello online</h2>
-      <p id="lobby-status" role="status">Crea una stanza e manda il link a chi vuoi sfidare.</p>
-      <div class="arena-invite" id="lobby-invite" hidden>
-        <label for="invite-link">Link d’invito</label>
-        <input id="invite-link" type="url" readonly>
-        <button type="button" id="copy-invite">Copia link</button>
-      </div>
-      <div class="result-actions">
-        <button type="button" id="start-online">Crea stanza</button>
-        <a href="arena.html">Gioca da solo</a>
-      </div>
-    </dialog>
     <div class="arena-loading" id="loading" role="status">Apertura del santuario…</div>
   </main>
 </body>

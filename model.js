@@ -439,13 +439,13 @@
         Object.assign(b, before[1]);
       }
     }
-    update(input, dt) {
+    update(input, dt, partnerInput) {
       const a = this.player;
       const b = this.partner;
       const before = [a, b].map(({ x, y, ground, riding }) => ({ x, y, ground, riding }));
-      const ai = this.partnerControls(input, dt);
+      const partnerControls = partnerInput ?? this.partnerControls(input, dt);
       this.advance(a, b, input, dt);
-      this.advance(b, a, ai, dt);
+      this.advance(b, a, partnerControls, dt);
       this.limitThread(before);
       for (const body of [a, b]) {
         for (const chunk of this.world.between(body.x - 33, body.x + 33)) {

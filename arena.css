@@ -93,24 +93,7 @@ body { margin: 0; }
   margin: 0; padding: 13px 17px; border: 1px solid #ffbed3; border-radius: 13px;
   background: #4f203bf2; text-align: center; pointer-events: none;
 }
-.arena-lobby {
-  width: min(460px, calc(100% - 28px)); max-height: calc(100dvh - 28px); padding: clamp(17px, 5vw, 30px);
-  border: 1px solid #ffbed3; border-radius: 19px; color: #fff4ee; background: #4f203b;
-  box-shadow: 0 20px 72px #200d22b5;
-}
-.arena-lobby::backdrop { background: #2a0a1eaa; }
-.arena-lobby h2 { margin: 0; color: #fff4e8; font: 400 clamp(2rem, 8vw, 3.3rem)/1 Georgia, serif; }
-.arena-lobby p { color: #ffdeec; line-height: 1.45; margin: 14px 0 22px; }
-.arena-lobby .result-actions { justify-content: flex-start; }
-.arena-invite { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; margin-bottom: 18px; }
-.arena-invite label { grid-column: 1 / -1; color: #ffdeec; font-size: .9rem; font-weight: 700; }
-.arena-invite :is(input, button) {
-  min-height: 44px; border: 1px solid #f5adc7; border-radius: 10px; padding: 8px 10px;
-  background: #35142a; color: #fff4ee; font: inherit;
-}
-.arena-invite button { background: #7b3458; cursor: pointer; font-weight: 700; }
-.arena-invite button:hover { background: #9a4470; }
-.arena-lobby :focus-visible, .arena-touch button:focus-visible { outline: 2px solid #fff4e9; outline-offset: 3px; }
+.arena-touch button:focus-visible { outline: 2px solid #fff4e9; outline-offset: 3px; }
 .arena-touch { display: none; }
 @media (pointer: coarse) {
   .arena-touch {

@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff3ef">
   <title>Lellini — Un filo rosa</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="model.js"></script>
-  <script defer src="mischief.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="model.js?v=2"></script>
+  <script defer src="mischief.js?v=2"></script>
   <script defer src="art.js"></script>
-  <script defer src="game.js"></script>
+  <script defer src="online.js"></script>
+  <script defer src="game.js?v=2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -30,7 +31,9 @@
 
   <main id="playground" aria-label="Mondo di Lello e Lilli">
     <canvas id="world" tabindex="-1" aria-label="Platform cooperativo 2D. A e D per muoverti, Spazio per saltare, S per accovacciarti, E per chiudere gli occhi, F per usare il martello."></canvas>
-    <a class="online-link" href="arena.html?online=1">Gioca online</a>
+    <a class="online-link" href="?online=1" id="online-link">Gioca online</a>
+    <p class="online-player" id="online-player" hidden></p>
+    <p class="online-notice" id="online-notice" role="status" hidden></p>
     <div class="guide" id="guide">
       <span class="guide-icon" aria-hidden="true">♡</span>
       <div><strong id="guide-title">Una spalla su cui contare</strong><span id="guide-text">Salta su Lilli, poi salta ancora per raggiungere il ripiano.</span></div>
@@ -70,6 +73,20 @@
       <div><button type="button" data-control="down" aria-label="Accovacciati">↓</button><button type="button" data-control="jump" aria-label="Salta">↑</button></div>
     </div>
   </main>
+
+  <dialog class="shop room-lobby" id="room-lobby" aria-labelledby="room-title">
+    <header class="shop-header"><h1 id="room-title">Gioca online</h1></header>
+    <p id="room-status" role="status">Crea una stanza per iniziare il gioco 2D insieme.</p>
+    <div class="room-invite" id="room-invite" hidden>
+      <label for="invite-link">Link d’invito</label>
+      <input id="invite-link" type="url" readonly>
+      <button type="button" id="copy-invite" class="shop-button">Copia link</button>
+    </div>
+    <div class="room-actions">
+      <button type="button" id="create-room" class="shop-button">Crea stanza</button>
+      <a href="./">Gioca da solo</a>
+    </div>
+  </dialog>
 
   <dialog class="shop" id="shop" aria-labelledby="shop-title">
     <header class="shop-header">

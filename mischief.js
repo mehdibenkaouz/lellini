@@ -96,7 +96,7 @@
     impact(kind) {
       const actor = this.actors[kind];
       if (!this.withinReach(kind)) {
-        if (kind === "lello") this.events.push({ type: "miss" });
+        this.events.push({ type: "miss", kind });
         return;
       }
       const targetKind = otherKind(kind);
@@ -112,12 +112,12 @@
       this.events.push({ type: "bonk", kind, target: targetKind, x: body.x, y: body.y, grew: target.size > before, size: target.size });
     }
 
-    update(dt, input, view) {
+    update(dt, input, view, partnerInput) {
       this.time += dt;
       this.updatePass(view, dt);
       const pass = this.crossing;
       this.actors.lello.closed = input.eyes;
-      this.actors.lilli.closed = !!(pass?.visible && pass.target === "lilli" &&
+      this.actors.lilli.closed = partnerInput?.eyes ?? !!(pass?.visible && pass.target === "lilli" &&
         (pass.seen >= pass.reaction && (!pass.aiPeeks || !(pass.seen > 3 && pass.seen < 5.7))));
 
       const alarm = pass?.visible && !this.actors[pass.target].closed ? pass.target : null;
@@ -131,15 +131,16 @@
           this.progress.mallets[receiver].points = Math.min(Number.MAX_SAFE_INTEGER, this.progress.mallets[receiver].points + 1);
           this.progress.save();
           this.events.push({ type: "point", kind: receiver });
-          if (receiver === "lilli" && this.nextAiSwing === Infinity) {
+          if (!partnerInput && receiver === "lilli" && this.nextAiSwing === Infinity) {
             this.nextAiSwing = this.time + 2.4 + this.random() * 2.5;
           }
         }
       }
 
       if (input.swing) this.swing("lello");
+      if (partnerInput?.swing) this.swing("lilli");
       const { player, partner } = this.game;
-      if (this.time >= this.nextAiSwing && this.progress.mallets.lilli.points && this.withinReach("lilli") &&
+      if (!partnerInput && this.time >= this.nextAiSwing && this.progress.mallets.lilli.points && this.withinReach("lilli") &&
           player.ground && partner.ground && !player.crouch && !partner.crouch && this.swing("lilli")) {
         this.nextAiSwing = this.time + 2.9 + this.random() * 3.9;
       }

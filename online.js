@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const protocol = "lellini-arena-v1";
+  const protocol = "lellini-v2";
   const roomPattern = /^[a-f0-9]{24}$/;
   const step = 1 / 60;
   const maxSteps = 6;
@@ -27,7 +27,7 @@
     return peerScript;
   }
 
-  function pack(input) {
+  function packArena(input) {
     return [
       input.move.x, input.move.z, input.ahead, input.lateral,
       Math.atan2(Math.sin(input.facing), Math.cos(input.facing))
@@ -42,7 +42,7 @@
       Number.isInteger(input[5]) && input[5] >= 0 && input[5] <= 15;
   }
 
-  function unpack(input, target) {
+  function unpackArena(input, target) {
     const [x, z, ahead, lateral, facing, mask] = input;
     target.move.set(x, 0, z);
     target.ahead = ahead;
@@ -52,13 +52,35 @@
     return target;
   }
 
+  function packPlatform(input, jumpTap) {
+    return [input.direction, Number(input.crouch), Number(input.eyes), Number(input.jump), 0,
+      (input.swing ? 1 : 0) | (jumpTap ? 2 : 0)];
+  }
+
+  function unpackPlatform([direction, crouch, eyes, jump, , mask]) {
+    return { direction, crouch: Boolean(crouch), eyes: Boolean(eyes), jump: Boolean(jump || (mask & 2)), swing: Boolean(mask & 1) };
+  }
+
+  function validCommand(command) {
+    return command && (["home", "child", "upgrade"].includes(command.action) ||
+      (command.action === "place" && Number.isFinite(command.x) && Number.isFinite(command.y)));
+  }
+
+  function validLineup(lineup) {
+    return lineup && ["lello", "lilli"].includes(lineup.giant) &&
+      lineup.sizes?.[lineup.giant] === 5 &&
+      ["lello", "lilli"].every(kind => Number.isFinite(lineup.sizes[kind]) &&
+        lineup.sizes[kind] >= 1 && lineup.sizes[kind] <= 5);
+  }
+
   class Room {
-    constructor({ code, onStatus, onInvite, onRound, onPause, onStep }) {
+    constructor({ code, onStatus, onInvite, onRound, onArena, onPause, onStep }) {
       this.guest = code !== null;
       this.code = code;
       this.onStatus = onStatus;
       this.onInvite = onInvite;
       this.onRound = onRound;
+      this.onArena = onArena;
       this.onPause = onPause;
       this.onStep = onStep;
       this.epoch = 0;
@@ -93,7 +115,7 @@
             this.attach(peer.connect(id, { serialization: "json", reliable: true, metadata: protocol }));
           } else {
             clearTimeout(this.timer);
-            const link = new URL("arena.html", location.href);
+            const link = new URL("./", location.href);
             link.searchParams.set("stanza", this.code);
             this.onInvite(link.href);
             this.onStatus("Stanza aperta. Copia il link e tieni aperta questa pagina.", false);
@@ -136,7 +158,7 @@
           else this.send({ type: "ping" });
         }, 5000);
         this.onStatus("Connessione stabilita. Aspettiamo che entrambi i giochi siano pronti…", false);
-        this.send({ type: "ready", ready: this.localReady, visible: this.visible });
+        this.announceReady();
       });
       connection.on("data", message => {
         if (this.connection === connection) this.receive(message);
@@ -162,8 +184,12 @@
     ready() {
       if (this.localReady) return;
       this.localReady = true;
-      this.send({ type: "ready", ready: true, visible: this.visible });
+      this.announceReady();
       this.maybeStart();
+    }
+
+    announceReady() {
+      this.send({ type: "ready", phase: this.phase, ready: this.localReady, visible: this.visible });
     }
 
     visibility(visible) {
@@ -178,22 +204,29 @@
       const { type } = message;
       if (type === "busy" && this.guest && !this.playing) {
         this.fail("La stanza è già occupata. Chiedi un nuovo invito.");
-      } else if (type === "ready" && !this.playing && typeof message.ready === "boolean" && typeof message.visible === "boolean") {
+      } else if (type === "ready" && message.phase === this.phase && !this.playing &&
+          typeof message.ready === "boolean" && typeof message.visible === "boolean") {
         this.remoteReady = message.ready;
         this.remoteVisible = message.visible;
         this.maybeStart();
       } else if (type === "visibility" && typeof message.visible === "boolean") {
         this.remoteVisible = message.visible;
         this.refreshPause();
-      } else if (type === "start" && this.guest && this.localReady && message.epoch === this.epoch + 1) {
+      } else if (type === "start" && this.guest && this.localReady && message.phase === this.phase &&
+          message.epoch === this.epoch + 1) {
         this.begin(message.epoch);
       } else if (this.playing && message.epoch === this.epoch) {
-        if (this.guest && type === "ticks") this.receiveTicks(message);
+        if (this.guest && type === "arena" && this.phase === "platform" && validLineup(message.lineup)) {
+          this.prepareArena(message.lineup);
+        } else if (this.guest && type === "ticks") this.receiveTicks(message);
         if (!this.guest && type === "input" && validInput(message.input)) {
           this.remoteInput = message.input;
           if (!this.paused) this.remoteActions |= message.input[5];
         }
-        if (!this.guest && type === "rematch") {
+        if (!this.guest && type === "command" && this.phase === "platform" && validCommand(message.command)) {
+          if (this.commands.length < 8) this.commands.push(message.command);
+        }
+        if (!this.guest && type === "rematch" && this.phase === "arena") {
           this.remoteRematch = true;
           this.maybeStart();
         }
@@ -202,7 +235,9 @@
 
     receiveTicks({ first, ticks }) {
       if (first !== this.received || !Array.isArray(ticks) || !ticks.length || ticks.length > maxSteps ||
-          !ticks.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(validInput))) {
+          !ticks.every(tick => Array.isArray(tick) && tick.length >= 2 && tick.length <= 10 &&
+            validInput(tick[0]) && validInput(tick[1]) &&
+            (tick.length === 2 || (this.phase === "platform" && tick.slice(2).every(validCommand))))) {
         this.fail("Le due partite non sono più sincronizzate. Crea una nuova stanza.");
         return;
       }
@@ -215,24 +250,45 @@
     }
 
     rematch() {
-      if (!this.playing) return;
+      if (!this.playing || this.phase !== "arena") return;
       this.localRematch = true;
       if (this.guest) this.send({ type: "rematch", epoch: this.epoch });
       else this.maybeStart();
+    }
+
+    command(command) {
+      if (!this.playing || this.phase !== "platform") return;
+      if (this.guest) this.send({ type: "command", epoch: this.epoch, command });
+      else if (this.commands.length < 8) this.commands.push(command);
+    }
+
+    enterArena(lineup) {
+      if (this.guest || !this.playing || this.phase !== "platform" || !validLineup(lineup)) return;
+      if (this.send({ type: "arena", epoch: this.epoch, lineup })) this.prepareArena(lineup);
+    }
+
+    prepareArena(lineup) {
+      this.phase = "arena";
+      this.playing = this.localReady = this.remoteReady = false;
+      this.resetRound();
+      this.onPause("");
+      this.arenaTimer = setTimeout(() => this.fail("Il Santuario non si è caricato. Riprova a creare la stanza."), 90000);
+      this.onArena(lineup);
     }
 
     maybeStart() {
       if (this.guest || !this.connection?.open || !this.localReady || !this.remoteReady ||
           (this.playing && !(this.localRematch && this.remoteRematch))) return;
       const epoch = this.epoch + 1;
-      if (this.send({ type: "start", epoch })) this.begin(epoch);
+      if (this.send({ type: "start", phase: this.phase, epoch })) this.begin(epoch);
     }
 
     begin(epoch) {
       this.epoch = epoch;
+      clearTimeout(this.arenaTimer);
       this.resetRound();
       this.playing = true;
-      this.onRound();
+      this.onRound(this.phase);
       this.refreshPause();
     }
 
@@ -242,6 +298,7 @@
       this.tick = 0;
       this.accumulator = 0;
       this.remoteInput = neutral;
+      this.commands = [];
       this.localActions = this.remoteActions = 0;
       this.lastInput = "";
       this.localRematch = this.remoteRematch = false;
@@ -261,11 +318,10 @@
       this.onPause(paused ? (this.visible ? "In pausa. L’altra persona deve tornare al gioco." : "In pausa. Torna al gioco per riprendere.") : "");
     }
 
-    update(elapsed, rawInput) {
+    update(elapsed, input) {
       if (!this.playing) return;
       this.accumulator = Math.min(maxSteps * step, this.accumulator + Math.min(elapsed, .1));
       if (this.guest) {
-        const input = pack(rawInput);
         const key = input.slice(0, 5).join(",");
         if (!this.paused && (input[5] || key !== this.lastInput)) {
           this.lastInput = key;
@@ -282,15 +338,15 @@
       }
 
       if (this.paused) return;
-      const input = pack(rawInput);
       this.localActions |= input[5];
       const ticks = [];
       while (this.accumulator >= step && ticks.length < maxSteps) {
         const host = [...input.slice(0, 5), this.localActions];
         const guest = [...this.remoteInput.slice(0, 5), this.remoteActions];
         this.localActions = this.remoteActions = 0;
-        this.onStep(host, guest);
-        ticks.push([host, guest]);
+        const tick = [host, guest, ...this.commands.splice(0)];
+        this.onStep(...tick);
+        ticks.push(tick);
         this.accumulator -= step;
       }
       if (!ticks.length) return;
@@ -307,11 +363,14 @@
 
     close() {
       this.attempt = (this.attempt ?? 0) + 1;
+      this.phase = "platform";
+      this.localReady = true;
       this.playing = this.remoteReady = false;
       this.remoteVisible = true;
       this.epoch = 0;
       this.resetRound();
       clearTimeout(this.timer);
+      clearTimeout(this.arenaTimer);
       clearInterval(this.heartbeat);
       const peer = this.peer;
       this.connection = this.peer = null;
@@ -319,5 +378,5 @@
     }
   }
 
-  globalThis.LelliniOnline = { Room, step, unpack };
+  globalThis.LelliniOnline = { Room, step, packArena, unpackArena, packPlatform, unpackPlatform };
 })();
