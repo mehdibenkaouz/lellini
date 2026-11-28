@@ -285,6 +285,7 @@
     lello: { name: "LILO", url: "arena-assets/LILO-arena.glb", radius: .18, shadow: [.49, .35] },
     lilli: { name: "LELLA", url: "arena-assets/LELLA-arena.glb", radius: .16, shadow: [.40, .22] }
   };
+  const ARENA_SCALE = 3;
   const wrap = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 
   function createRings(scene, count) {
@@ -412,8 +413,8 @@
         speed: clamp(6.9 * Math.pow(k, -.8), 2.2, 7.6),
         power: Math.pow(k, .35),
         maxHealth: Math.round(100 * Math.pow(size, .6)),
-        limit: 12.6 - k,
-        minZ: -8.6 + .9 * k,
+        limit: (12.6 - k) * ARENA_SCALE,
+        minZ: (-8.6 + .9 * k) * ARENA_SCALE,
         fxScale: Math.pow(k, .6),
         facing: actor.visual.rotation.y,
         action: {

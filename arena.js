@@ -359,7 +359,7 @@
   function limitRearSpan(sin, cos, span) {
     // The boom stays inside the garden and shortens in front of LELLA or the gate.
     const along = follow.x * sin + follow.z * cos;
-    const edge = Math.sqrt(along ** 2 + 20.3 ** 2 - follow.x ** 2 - follow.z ** 2) - along;
+    const edge = Math.sqrt(along ** 2 + 60.9 ** 2 - follow.x ** 2 - follow.z ** 2) - along;
     let limit = Math.min(span, edge);
     const dx = bossPosition.x - follow.x;
     const dz = bossPosition.z - follow.z;
