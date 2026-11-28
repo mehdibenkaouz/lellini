@@ -133,6 +133,8 @@
   });
   // The camera grows with the player's size from the 2D game.
   const viewScale = combat?.viewScale || 1;
+  const localKind = room?.guest ? "lilli" : "lello";
+  const giantView = online && lineup?.giant === localKind;
   const bossReach = (combat?.opponentRadius ?? 1.85) + .9;
   if (combat) {
     const { player, opponent } = combat.roster;
@@ -173,7 +175,10 @@
   const pressed = new Set();
   const fingers = new Map();
   const touchKeys = new Map();
-  const base = { yaw: .16, pitch: .265, distance: 12.35 * Math.pow(viewScale, .85) };
+  const normalPitch = .265;
+  // A diagonal view separates the fighters on screen when they face each other.
+  const giantYawOffset = giantView ? .86 : 0;
+  const base = { yaw: .16, pitch: giantView ? .94 : normalPitch, distance: 12.35 * Math.pow(viewScale, .85) };
   const orbit = { ...base };
   const desired = { ...base };
   let time = 0;
@@ -183,7 +188,7 @@
   let lockOn = false;
   let snapBehind = false;
   if (combat) {
-    orbit.yaw = combat.getCameraPositions(playerPosition, bossPosition) + Math.PI;
+    orbit.yaw = combat.getCameraPositions(playerPosition, bossPosition) + Math.PI + giantYawOffset;
     follow.copy(playerPosition);
   }
 
@@ -201,7 +206,7 @@
         combat.restart();
         clearInput();
         lockOn = snapBehind = false;
-        orbit.yaw = combat.getCameraPositions(playerPosition, bossPosition) + Math.PI;
+        orbit.yaw = combat.getCameraPositions(playerPosition, bossPosition) + Math.PI + giantYawOffset;
         follow.copy(playerPosition);
         resetView();
       },
@@ -407,9 +412,9 @@
       if (room) room.update(elapsed, input);
       else combat.update(Math.min(.12, elapsed), input);
       combat.getCameraPositions(playerPosition, bossPosition);
-      // Q locks the view on the giant (Dark Souls style); "Vista iniziale" snaps behind the player.
+      // Q follows the opponent; "Vista iniziale" restores the same angle used at spawn.
       const toward = Math.atan2(playerPosition.x - bossPosition.x, playerPosition.z - bossPosition.z);
-      if (snapBehind) orbit.yaw = toward;
+      if (snapBehind) orbit.yaw = toward + giantYawOffset;
       else if (lockOn) orbit.yaw += Math.atan2(Math.sin(toward - orbit.yaw), Math.cos(toward - orbit.yaw)) * (1 - Math.exp(-6 * dt));
       snapBehind = false;
       const distance = combat.getDistance().toFixed(1) + " m";
@@ -434,8 +439,12 @@
       const framing = clamp(rearSpan / (7 * viewScale), 0, 1);
       const lookAhead = (.25 + clamp(combat.getDistance() * .47 / viewScale, 2.4, 5.6) * framing) * viewScale;
       const shoulder = (camera.aspect < .85 ? .22 : .74) * framing * viewScale;
+      const eyeLevel = (1.82 + (2.83 + closeUp * .50) * framing) * viewScale;
+      // An elevated camera needs to aim down as well to keep the smaller fighter in view.
+      const overhead = giantView ? clamp((orbit.pitch - normalPitch) / (base.pitch - normalPitch), 0, 1) : 0;
+      const aimHeight = eyeLevel + (1.6 * viewScale - eyeLevel) * overhead;
       target.set(follow.x - sin * lookAhead + cos * shoulder * .64,
-        (1.82 + (2.83 + closeUp * .50) * framing) * viewScale + follow.y * .58,
+        aimHeight + follow.y * .58,
         follow.z - cos * lookAhead - sin * shoulder * .64);
       cameraGoal.set(follow.x + sin * rearSpan + cos * shoulder,
         2.32 * viewScale + follow.y * .54 + Math.tan(orbit.pitch) * rearSpan,

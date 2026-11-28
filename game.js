@@ -576,7 +576,7 @@
     arenaFrame.className = "room-arena";
     arenaFrame.title = "Santuario delle Rose";
     arenaFrame.allowFullscreen = true;
-    arenaFrame.src = "arena.html?sessione=2";
+    arenaFrame.src = "arena.html?sessione=3";
     document.body.append(arenaFrame);
   }
 
