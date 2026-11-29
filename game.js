@@ -3,13 +3,22 @@
 
   const { Game, World, Progress, HOUSE_COST, clamp, rng } = LelliniModel;
   const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const code = params.get("stanza");
+  const online = code !== null || params.get("online") === "1";
+  if (location.protocol === "http:" && ["www.mehdi-benkaouz.com", "mehdibenkaouz.github.io"].includes(location.hostname)) {
+    const secureUrl = new URL(location.href);
+    secureUrl.protocol = "https:";
+    if (online) {
+      location.replace(secureUrl.href);
+      return;
+    }
+    $("online-link").href = new URL("?online=1", secureUrl).href;
+  }
   const canvas = $("world");
   const ctx = canvas.getContext("2d", { alpha: false });
   const playground = $("playground");
   const shop = $("shop");
-  const params = new URLSearchParams(location.search);
-  const code = params.get("stanza");
-  const online = code !== null || params.get("online") === "1";
   const localKind = code === null ? "lello" : "lilli";
   const nameOf = kind => kind === "lello" ? "Lello" : "Lilli";
   const world = new World();
@@ -586,6 +595,7 @@
     const start = $("create-room");
     const invite = $("invite-link");
     const copy = $("copy-invite");
+    const share = $("share-invite");
     const notice = $("online-notice");
     $("online-link").hidden = true;
     lobby.showModal();
@@ -594,6 +604,7 @@
       start.hidden = true;
       return;
     }
+    share.hidden = typeof navigator.share !== "function";
 
     room = new LelliniOnline.Room({
       code,
@@ -667,24 +678,41 @@
     });
     start.addEventListener("click", () => room.open());
     invite.addEventListener("click", () => invite.select());
-    copy.addEventListener("click", async () => {
+    async function copyInvite() {
       try {
         await navigator.clipboard.writeText(invite.value);
-        copy.textContent = "Copiato!";
       } catch {
         invite.focus();
         invite.select();
-        if (document.execCommand("copy")) copy.textContent = "Copiato!";
-        else status.textContent = "Il link è selezionato. Copialo e invialo.";
+        if (!document.execCommand?.("copy")) {
+          status.textContent = "Il link è selezionato. Copialo e invialo.";
+          return;
+        }
+      }
+      copy.textContent = "Copiato!";
+    }
+    copy.addEventListener("click", copyInvite);
+    share.addEventListener("click", async () => {
+      try {
+        await navigator.share({ url: invite.value });
+      } catch (error) {
+        if (error.name !== "AbortError") await copyInvite();
       }
     });
     lobby.addEventListener("cancel", event => {
       event.preventDefault();
       location.assign("./");
     });
-    window.addEventListener("pagehide", () => room.close());
+    let resumeLobby = false;
+    window.addEventListener("pagehide", event => {
+      resumeLobby = event.persisted && room.epoch === 0;
+      if (resumeLobby) room.visibility(false);
+      else room.close();
+    });
     window.addEventListener("pageshow", event => {
-      if (event.persisted) room.fail("La partita è terminata quando hai lasciato la pagina. Riprova.");
+      if (!event.persisted) return;
+      if (resumeLobby) room.visibility(!document.hidden);
+      else room.fail("La partita è terminata quando hai lasciato la pagina. Riprova.");
     });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) clearInput();

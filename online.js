@@ -126,6 +126,11 @@
         this.onStatus("Il link d’invito è incompleto. Chiedi all’altra persona di copiarlo di nuovo.");
         return;
       }
+      const unsupportedBrowser = "Apri il link in Safari, Chrome o Firefox per giocare online.";
+      if (typeof globalThis.RTCPeerConnection !== "function") {
+        this.onStatus(unsupportedBrowser);
+        return;
+      }
       this.onStatus(this.guest ? "Connessione alla stanza…" : "Creazione della stanza…", false);
       this.timer = setTimeout(() => this.fail("La connessione è scaduta. Riprova."), 18000);
       const attempt = this.attempt;
@@ -164,7 +169,8 @@
         peer.on("error", error => {
           if (this.peer !== peer) return;
           if (serverErrors.has(error.type) && (this.connection?.open || !peer.destroyed)) return;
-          if (this.guest && error.type === "peer-unavailable") this.knockLater(true);
+          if (error.type === "browser-incompatible") this.fail(unsupportedBrowser);
+          else if (this.guest && error.type === "peer-unavailable") this.knockLater(true);
           else if (error.type === "webrtc" && this.connection && !this.connection.open) this.linkFailed(this.connection);
           else this.fail("Connessione multiplayer non riuscita. Controlla la rete e riprova.");
         });
@@ -176,7 +182,7 @@
           if (this.peer === peer) this.fail("Connessione multiplayer non riuscita. Controlla la rete e riprova.");
         });
       } catch {
-        if (attempt === this.attempt) this.fail("Il multiplayer non si è avviato. Riprova con un browser aggiornato.");
+        if (attempt === this.attempt) this.fail("Impossibile avviare il multiplayer. Ricarica la pagina e riprova.");
       }
     }
 
@@ -263,6 +269,7 @@
         }, 5000);
         this.onStatus("Connessione stabilita. Aspettiamo che entrambi i giochi siano pronti…", false);
         this.announceReady();
+        this.maybeStart();
       });
       connection.on("data", message => {
         if (this.connection === connection) this.receive(message);
